@@ -56,7 +56,11 @@ test("page navigation supports home and nested article keys", () => {
 });
 test("all selected mockup entries are independently editable article pages", () => {
   const articles = Object.entries(site.pages).filter(([, page]) =>
-    page.content.some((block) => block.type === "Article Header"),
+    page.content.some(
+      (block) =>
+        block.type === "Article Header" &&
+        block.data["Original ID"]?.data.text,
+    ),
   );
   assert.equal(articles.length, 21);
   assert.equal(

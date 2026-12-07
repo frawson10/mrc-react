@@ -84,6 +84,15 @@ try {
       const href = link.getAttribute("href");
       if (!href.startsWith("/") && !href.startsWith("#")) continue;
       const url = new URL(href, base + path);
+      if (/^\/(assets|images)\//.test(url.pathname)) {
+        const response = await fetch(url, { method: "HEAD" });
+        assert.equal(
+          response.status,
+          200,
+          `Asset link ${path} → ${href} resolves`,
+        );
+        continue;
+      }
       const target = documents.get(url.pathname.replace(/\/$/, "") || "/");
       assert.ok(
         target || operational.has(url.pathname),

@@ -6944,6 +6944,24 @@
               "data": {
                 "objects": [
                   {
+                    "nickname": "Welcoming Three New Camaldolese Oblates",
+                    "type": "object",
+                    "description": "Repeatable item.",
+                    "settings": {},
+                    "data": {
+                      "Page": {
+                        "label": "Page",
+                        "type": "internalNavAction",
+                        "description": "Content for Page.",
+                        "settings": {},
+                        "data": {
+                          "target": "news/welcoming-three-new-camaldolese-oblates"
+                        }
+                      }
+                    },
+                    "id": "news-welcoming-three-new-camaldolese-oblates"
+                  },
+                  {
                     "nickname": "Item 1",
                     "type": "object",
                     "description": "Repeatable item.",
@@ -21347,6 +21365,570 @@
               "settings": {},
               "data": {
                 "objects": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    "news/welcoming-three-new-camaldolese-oblates": {
+      "title": "Welcoming Three New Camaldolese Oblates",
+      "url": "news/welcoming-three-new-camaldolese-oblates",
+      "description": "Our Camaldolese family welcomes Peter Park, Maria Byford, and Frank Troise.",
+      "keywords": [],
+      "settings": {
+        "showMenu": false,
+        "showFooter": true
+      },
+      "seo": {
+        "seoTitle": "Welcoming Three New Camaldolese Oblates",
+        "metaDescription": "Our Camaldolese family welcomes Peter Park, Maria Byford, and Frank Troise.",
+        "canonicalPath": "/news/welcoming-three-new-camaldolese-oblates",
+        "ogImage": "/assets/oblation-2026/new-oblates.webp",
+        "structuredDataType": "Article"
+      },
+      "content": [
+        {
+          "nickname": "Welcoming Three New Camaldolese Oblates",
+          "type": "Article Header",
+          "description": "Edit article header content.",
+          "settings": {},
+          "data": {
+            "Title": {
+              "label": "Title",
+              "type": "text",
+              "description": "Content for Title.",
+              "settings": {},
+              "data": {
+                "text": "Welcoming Three New Camaldolese Oblates"
+              }
+            },
+            "Category": {
+              "label": "Category",
+              "type": "text",
+              "description": "Content for Category.",
+              "settings": {},
+              "data": {
+                "text": "Community"
+              }
+            },
+            "Collection": {
+              "label": "Collection",
+              "type": "text",
+              "description": "Content for Collection.",
+              "settings": {},
+              "data": {
+                "text": "news"
+              }
+            },
+            "Author": {
+              "label": "Author",
+              "type": "text",
+              "description": "Content for Author.",
+              "settings": {},
+              "data": {
+                "text": "Monastery of the Risen Christ"
+              }
+            },
+            "Date Label": {
+              "label": "Date Label",
+              "type": "text",
+              "description": "Content for Date Label.",
+              "settings": {},
+              "data": {
+                "text": "Sunday, November 15, 2026"
+              }
+            },
+            "Summary": {
+              "label": "Summary",
+              "type": "text",
+              "description": "Content for Summary.",
+              "settings": {},
+              "data": {
+                "text": "Our Camaldolese family welcomes Peter Park, Maria Byford, and Frank Troise."
+              }
+            },
+            "Image": {
+              "label": "Image",
+              "type": "fileUpload",
+              "description": "Content for Image.",
+              "settings": {},
+              "data": {
+                "file": "/assets/oblation-2026/new-oblates.webp"
+              }
+            },
+            "Image Alt": {
+              "label": "Image Alt",
+              "type": "text",
+              "description": "Content for Image Alt.",
+              "settings": {},
+              "data": {
+                "text": "The three new oblates wearing medallions in front of the statue of the Risen Christ."
+              }
+            },
+            "Original Title": {
+              "label": "Original Title",
+              "type": "text",
+              "description": "Content for Original Title.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Original ID": {
+              "label": "Original ID",
+              "type": "text",
+              "description": "Content for Original ID.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Video": {
+              "label": "Video",
+              "type": "object",
+              "description": "Content for Video.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Resource": {
+              "label": "Resource",
+              "type": "object",
+              "description": "Content for Resource.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Source Credit": {
+              "label": "Source Credit",
+              "type": "text",
+              "description": "Content for Source Credit.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            }
+          },
+          "id": "article-header"
+        },
+        {
+          "nickname": "Text Section",
+          "type": "Text Section",
+          "description": "Edit text section content.",
+          "settings": {
+            "style": "Default"
+          },
+          "data": {
+            "Eyebrow": {
+              "label": "Eyebrow",
+              "type": "text",
+              "description": "Content for Eyebrow.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Title": {
+              "label": "Title",
+              "type": "text",
+              "description": "Content for Title.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Body": {
+              "label": "Body",
+              "type": "text",
+              "description": "Content for Body.",
+              "settings": {},
+              "data": {
+                "text": "<p>Dear Friends,</p><p>On Sunday, November 15, we celebrated the oblation of three New Camaldoli oblates at the Monastery of the Risen Christ. It was a lovely celebration with many monks, friends, and oblates attending!</p><p>We welcome Peter Park, Maria Byford, and Frank Troise to the Camaldolese family.</p><p>What a blessing!</p>"
+              }
+            },
+            "Anchor": {
+              "label": "Anchor",
+              "type": "text",
+              "description": "Content for Anchor.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Button": {
+              "label": "Button",
+              "type": "object",
+              "description": "Content for Button.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Secondary Button": {
+              "label": "Secondary Button",
+              "type": "object",
+              "description": "Content for Secondary Button.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Second Body": {
+              "label": "Second Body",
+              "type": "text",
+              "description": "Content for Second Body.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Items": {
+              "label": "Items",
+              "type": "listOfObjects",
+              "description": "Content for Items.",
+              "settings": {},
+              "data": {
+                "objects": []
+              }
+            }
+          },
+          "id": "article-body"
+        },
+        {
+          "nickname": "Photos from the celebration",
+          "type": "Image Gallery",
+          "description": "Edit image gallery content.",
+          "settings": {},
+          "data": {
+            "Eyebrow": {
+              "label": "Eyebrow",
+              "type": "text",
+              "description": "Content for Eyebrow.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Title": {
+              "label": "Title",
+              "type": "text",
+              "description": "Content for Title.",
+              "settings": {},
+              "data": {
+                "text": "Photos from the celebration"
+              }
+            },
+            "Body": {
+              "label": "Body",
+              "type": "text",
+              "description": "Content for Body.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Anchor": {
+              "label": "Anchor",
+              "type": "text",
+              "description": "Content for Anchor.",
+              "settings": {},
+              "data": {
+                "text": ""
+              }
+            },
+            "Button": {
+              "label": "Button",
+              "type": "object",
+              "description": "Content for Button.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Secondary Button": {
+              "label": "Secondary Button",
+              "type": "object",
+              "description": "Content for Secondary Button.",
+              "settings": {},
+              "data": {
+                "Button Text": {
+                  "label": "Button Text",
+                  "type": "text",
+                  "description": "Content for Button Text.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                },
+                "Internal Target": {
+                  "label": "Internal Target",
+                  "type": "internalNavAction",
+                  "description": "Content for Internal Target.",
+                  "settings": {},
+                  "data": {
+                    "target": ""
+                  }
+                },
+                "External URL": {
+                  "label": "External URL",
+                  "type": "externalNavAction",
+                  "description": "Content for External URL.",
+                  "settings": {},
+                  "data": {
+                    "url": ""
+                  }
+                },
+                "Anchor": {
+                  "label": "Anchor",
+                  "type": "text",
+                  "description": "Content for Anchor.",
+                  "settings": {},
+                  "data": {
+                    "text": ""
+                  }
+                }
+              }
+            },
+            "Images": {
+              "label": "Images",
+              "type": "listOfFileUploads",
+              "description": "Content for Images.",
+              "settings": {},
+              "data": {
+                "fileUploads": [
+                  {
+                    "nickname": "Oblation ceremony",
+                    "type": "fileUpload",
+                    "description": "Photograph from the November 15 oblation celebration.",
+                    "settings": {},
+                    "data": {
+                      "file": "/assets/oblation-2026/oblation-ceremony.webp",
+                      "Image Alt": {
+                        "label": "Image Alt",
+                        "type": "text",
+                        "description": "Content for Image Alt.",
+                        "settings": {},
+                        "data": {
+                          "text": "The new oblates read from pages beside the chapel altar during the oblation ceremony."
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "nickname": "Group portrait",
+                    "type": "fileUpload",
+                    "description": "Photograph from the November 15 oblation celebration.",
+                    "settings": {},
+                    "data": {
+                      "file": "/assets/oblation-2026/chapel-group.webp",
+                      "Image Alt": {
+                        "label": "Image Alt",
+                        "type": "text",
+                        "description": "Content for Image Alt.",
+                        "settings": {},
+                        "data": {
+                          "text": "The three new oblates pose with two members of the community in the chapel."
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "nickname": "Celebration cake",
+                    "type": "fileUpload",
+                    "description": "Photograph from the November 15 oblation celebration.",
+                    "settings": {},
+                    "data": {
+                      "file": "/assets/oblation-2026/celebration-cake.webp",
+                      "Image Alt": {
+                        "label": "Image Alt",
+                        "type": "text",
+                        "description": "Content for Image Alt.",
+                        "settings": {},
+                        "data": {
+                          "text": "An orange cake reads “Congratulations To Our New Oblates!”"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
