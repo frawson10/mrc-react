@@ -1,3 +1,12 @@
 {
-  "claims": {}
+  "claims": {
+    "_home": {
+      "branch": "eidos-KqpaJpVvPsTft03GrS0Qb3NZ2F73-update-lauds-time",
+      "claimedAtMainSha": "34ab8ca1178fd93033bd7bdfdb0011d1fa6812e5"
+    },
+    "visit": {
+      "branch": "eidos-KqpaJpVvPsTft03GrS0Qb3NZ2F73-update-lauds-time",
+      "claimedAtMainSha": "34ab8ca1178fd93033bd7bdfdb0011d1fa6812e5"
+    }
+  }
 }

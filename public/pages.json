@@ -607,7 +607,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -741,7 +743,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -902,7 +906,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -1372,7 +1378,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -1596,7 +1604,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -1824,7 +1834,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -2132,7 +2144,9 @@
               "label": "Button",
               "type": "object",
               "description": "Content for Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -2176,7 +2190,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -2546,7 +2562,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -2614,7 +2632,7 @@
                         "description": "Content for Time.",
                         "settings": {},
                         "data": {
-                          "text": "7:30"
+                          "text": "8:00"
                         }
                       },
                       "Period": {
@@ -2840,7 +2858,9 @@
           "nickname": "A few things to know.",
           "type": "FAQ Section",
           "description": "Edit faq section content.",
-          "settings": {},
+          "settings": {
+            "style": "Default"
+          },
           "data": {
             "Eyebrow": {
               "label": "Eyebrow",
@@ -2882,7 +2902,9 @@
               "label": "Button",
               "type": "object",
               "description": "Content for Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -2926,7 +2948,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
@@ -3383,7 +3407,9 @@
               "label": "Secondary Button",
               "type": "object",
               "description": "Content for Secondary Button.",
-              "settings": {},
+              "settings": {
+                "style": "Internal Page"
+              },
               "data": {
                 "Button Text": {
                   "label": "Button Text",
