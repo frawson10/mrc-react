@@ -30,7 +30,9 @@ const dom = new JSDOM(
   '<!doctype html><a id="contact" href="/contact?branch=private-draft#directions">Contact the monastery</a><dialog><button id="private">Guest details</button></dialog>',
   { url: "https://mrcslo.com/" },
 );
-dom.window.document.addEventListener("click", (event) => event.preventDefault());
+dom.window.document.addEventListener("click", (event) =>
+  event.preventDefault(),
+);
 for (const key of [
   "window",
   "document",
@@ -60,10 +62,14 @@ test("React batches and individual events go to MRC2 with a separate session", (
   const stop = production.trackPublicPage("/", "Home");
   document
     .getElementById("contact")
-    .dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    .dispatchEvent(
+      new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
   document
     .getElementById("private")
-    .dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }));
+    .dispatchEvent(
+      new dom.window.MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
   stop();
   assert.equal(requests.length, 1);
   const request = requests[0];

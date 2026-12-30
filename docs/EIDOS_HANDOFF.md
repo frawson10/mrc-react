@@ -49,6 +49,10 @@ The following old routes remain supported: `/our-ministry`, `/announcements`, `/
 
 Live calendar contents and external resources require internet access. The calendar uses the established MRC feed consistently for all view sizes, in `America/Los_Angeles`, with month, week, and agenda controls and an external-calendar fallback link.
 
+## Fundraising trackers
+
+The Support page includes the managed Fundraising Goals block. Goal totals and gift allocation are controlled through `/admin` and the separate MRC fundraising Functions; no Eidos changes are required. The fundraising backend endpoints, privacy rule, and indexes are deployed and ready in `symposio-9b1b2`; the owner can now publish the React update. See [FUNDRAISING.md](FUNDRAISING.md) for the approved rules, fixed import cutoff, administrator workflow, privacy boundary, and deployment details.
+
 ## Quick Edit rollout
 
 The Quick Edit pilot uses the clients_v2/MRC2 organization document and repoName mrc-react. The owner controls rollout with the strict boolean quickEditEnabled; missing means disabled. Its page templates, targets, questions, and actions live in public/block-schema.json. Deploy the shared functions and Eidos frontend described in the Eidos repository docs/QUICK_EDIT_DEPLOYMENT.md before using the feature. Resolve older MRC drafts before introducing the content instance IDs, and preserve those IDs during future edits.

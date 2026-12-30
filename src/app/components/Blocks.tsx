@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { EidosBlock, EidosPageMap } from "../types/eidos";
+import { FundraisingGoals } from "./FundraisingGoals";
 import {
   articleHeader,
   field,
@@ -970,6 +971,7 @@ export const blockRegistry = {
   "Contact Directions": ContactDirections,
   "Support Callout": SupportCallout,
   "Giving Section": GivingSection,
+  "Fundraising Goals": FundraisingGoals,
   "Article Header": ArticleHeader,
   "Article Index": ArticleIndex,
   "Featured Articles": FeaturedArticles,

@@ -22,7 +22,11 @@ export function resolvePageSeo(
   const rawTitle = clean(
     seo.seoTitle ||
       page?.title ||
-      (operational ? "Suite Reservations" : "Page not found"),
+      (operational
+        ? path === "/admin"
+          ? "Monastery Administration"
+          : "Suite Reservations"
+        : "Page not found"),
   );
   const title =
     path === "/" || rawTitle.toLowerCase() === "home"

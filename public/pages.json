@@ -8021,6 +8021,14 @@
           }
         },
         {
+          "id": "mrc-fundraising-goals",
+          "nickname": "Our needs and goals",
+          "type": "Fundraising Goals",
+          "description": "Approved fundraising progress managed through /admin.",
+          "settings": {},
+          "data": {}
+        },
+        {
           "nickname": "Image",
           "type": "Image",
           "description": "Edit image content.",

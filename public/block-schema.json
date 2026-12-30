@@ -5770,6 +5770,16 @@
       "language": "en",
       "multipleLanguages": false,
       "styleOptions": []
+    },
+    {
+      "id": "mrc-fundraising-goals",
+      "kind": "managed",
+      "label": "Fundraising Goals",
+      "description": "Live approved fundraising totals. Goals and gift allocations are managed in monastery administration.",
+      "version": "1.0.0",
+      "language": "en",
+      "multipleLanguages": false,
+      "styleOptions": []
     }
   ],
   "quickEdit": {

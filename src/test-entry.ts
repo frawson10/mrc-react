@@ -19,3 +19,6 @@ export {
   SuiteReservations,
 } from "./app/components/Reservations";
 export { SiteChrome } from "./app/components/SiteChrome";
+export { FundraisingAdmin } from "./app/components/FundraisingAdmin";
+export { FundraisingGoals, GoalCards } from "./app/components/FundraisingGoals";
+export { createFundraisingApi, dollarsToCents, mediaCsv } from "./app/lib/fundraising-api";

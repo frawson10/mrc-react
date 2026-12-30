@@ -25,6 +25,7 @@ import {
 } from "../lib/reservation-domain";
 import { Action, ErrorNotice, Heading, Modal, RichText, SiteLink } from "./ui";
 import type { BlockProps } from "./Blocks";
+import { FundraisingAdmin } from "./FundraisingAdmin";
 
 const money = (cents = 12000) =>
   new Intl.NumberFormat("en-US", {
@@ -1204,12 +1205,16 @@ export function AdminPage() {
     <section className="section admin-section">
       <div className="wrap">
         <div className="eyebrow">Monastery administration</div>
-        <h1>Suite reservations</h1>
+        <h1>
+          {!token
+            ? "Monastery administration"
+            : active === "Donations"
+              ? "Donations & goals"
+              : "Suite reservations"}
+        </h1>
         {!token ? (
           <form className="admin-login details-form" onSubmit={login}>
-            <p>
-              Log in with the monastery’s reservation administrator password.
-            </p>
+            <p>Log in with the monastery’s administrator password.</p>
             <label>
               Password
               <input
@@ -1227,44 +1232,56 @@ export function AdminPage() {
         ) : (
           <>
             <div className="admin-toolbar">
-              <nav aria-label="Reservation views">
-                {["Overview", ...suites.map((suite) => suite.name)].map(
-                  (name) => (
-                    <button
-                      className="filter"
-                      key={name}
-                      aria-pressed={active === name}
-                      onClick={() => {
-                        setActive(name);
-                        setPage(0);
-                        setQuery("");
-                      }}
-                    >
-                      {name}
-                    </button>
-                  ),
-                )}
+              <nav aria-label="Monastery administration views">
+                {[
+                  "Overview",
+                  "Donations",
+                  ...suites.map((suite) => suite.name),
+                ].map((name) => (
+                  <button
+                    className="filter"
+                    key={name}
+                    aria-pressed={active === name}
+                    onClick={() => {
+                      setActive(name);
+                      setPage(0);
+                      setQuery("");
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
               </nav>
               <div className="button-row">
-                <button
-                  className="btn outline"
-                  disabled={busy}
-                  onClick={() => {
-                    setBusy(true);
-                    setError("");
-                    void refresh()
-                      .catch((failure) => setError(errorMessage(failure)))
-                      .finally(() => setBusy(false));
-                  }}
-                >
-                  Refresh
-                </button>
+                {active !== "Donations" && (
+                  <button
+                    className="btn outline"
+                    disabled={busy}
+                    onClick={() => {
+                      setBusy(true);
+                      setError("");
+                      void refresh()
+                        .catch((failure) => setError(errorMessage(failure)))
+                        .finally(() => setBusy(false));
+                    }}
+                  >
+                    Refresh
+                  </button>
+                )}
                 <button className="plain-button" onClick={() => void logout()}>
                   Log out
                 </button>
               </div>
             </div>
-            {active === "Overview" ? (
+            {active === "Donations" ? (
+              <FundraisingAdmin
+                token={token}
+                onSessionExpired={() => {
+                  clearSession();
+                  setError("Your session expired. Please log in again.");
+                }}
+              />
+            ) : active === "Overview" ? (
               <div className="admin-suite-grid">
                 {suites.map((suite) => {
                   const suiteRecords = (records[suite.name] || []).filter(
