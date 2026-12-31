@@ -11,6 +11,8 @@ import {
   reservationStatus,
   isBlockingReservation,
   canAdminCancel,
+  adminCancellationPayment,
+  findAdminCancellations,
 } from "../.test-server/test-entry.mjs";
 const input = {
   suite: "St. Scholastica",
@@ -216,4 +218,80 @@ test("admin cancellation remains future-only", () => {
     ),
     false,
   );
+});
+test("staff cancellation search spans suites and excludes stays that cannot be cancelled", () => {
+  const future = {
+    reservationId: "futureStay",
+    suite: "St. Benedict",
+    name: "O&#39;Brien",
+    email: "guest@example.test",
+    startDate: "2099-03-02",
+    status: "confirmed",
+  };
+  const records = [
+    future,
+    { ...future, reservationId: "old", startDate: "2020-01-01" },
+    { ...future, reservationId: "cancelled", status: "cancelled" },
+    { ...future, reservationId: "expired", status: "expired" },
+    { ...future, reservationId: "missing-suite", suite: undefined },
+  ];
+  for (const query of [
+    " o'brien ",
+    "GUEST@EXAMPLE.TEST",
+    "futureStay",
+    "benedict",
+  ])
+    assert.deepEqual(findAdminCancellations(records, query, "2027-01-01"), [
+      future,
+    ]);
+  assert.deepEqual(
+    findAdminCancellations(records, "unknown", "2027-01-01"),
+    [],
+  );
+});
+test("cancellation distinguishes Stripe deposits, already-refunded payments, and missing references", () => {
+  assert.equal(adminCancellationPayment({ paymentReceived: false }), "unpaid");
+  assert.equal(
+    adminCancellationPayment({
+      paymentReceived: true,
+      paymentIntentId: "pi_current",
+    }),
+    "refund",
+  );
+  assert.equal(
+    adminCancellationPayment({ paymentReceived: true, paymentId: "pi_legacy" }),
+    "refund",
+  );
+  assert.equal(
+    adminCancellationPayment({
+      paymentReceived: true,
+      refundId: "re_existing",
+    }),
+    "refunded",
+  );
+  assert.equal(
+    adminCancellationPayment({ paymentReceived: true, source: "admin" }),
+    "missing-reference",
+  );
+});
+test("staff cancellation sends exactly one authenticated request for the selected suite and reference", async () => {
+  const { api, calls } = mockApi({
+    success: false,
+    error: "Refund could not be submitted.",
+  });
+  const result = await api.adminCancel(
+    "stay123",
+    "St. Romuald",
+    "staff-session",
+  );
+  assert.equal(result.success, false);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://example.test/mrc-cancelAdminReservation");
+  assert.deepEqual(calls[0].payload, {
+    data: {
+      reservationID: "stay123",
+      suite: "St. Romuald",
+      sessionToken: "staff-session",
+    },
+  });
 });

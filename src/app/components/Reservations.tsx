@@ -4,14 +4,17 @@ import { field, text } from "../lib/content";
 import { siteConfig, reservationPauseCopy } from "../lib/config";
 import {
   reservationApi,
+  type AdminData,
   type Availability,
   type BookingInput,
   type GuestDetails,
 } from "../lib/reservation-api";
 import {
   addDays,
+  adminCancellationPayment,
   canAdminCancel,
   decodeGuestText,
+  findAdminCancellations,
   formatDate,
   isBlockingReservation,
   nightsBetween,
@@ -1067,6 +1070,8 @@ export function AdminPage() {
   const [error, setError] = useState("");
   const [creating, setCreating] = useState<SuiteName | null>(null);
   const [cancelling, setCancelling] = useState<ReservationSummary | null>(null);
+  const [findingCancellation, setFindingCancellation] = useState(false);
+  const [cancellationQuery, setCancellationQuery] = useState("");
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState("");
   function clearSession() {
@@ -1081,6 +1086,8 @@ export function AdminPage() {
     setRecords({});
     setCreating(null);
     setCancelling(null);
+    setFindingCancellation(false);
+    setCancellationQuery("");
     setPassword("");
   }
   async function refresh(session = tokenRef.current, signal?: AbortSignal) {
@@ -1090,6 +1097,7 @@ export function AdminPage() {
     if (signal?.aborted || epoch !== sessionEpoch.current) return;
     if (response.sessionExpired) {
       clearSession();
+      setError(response.error || "Your session expired. Please log in again.");
       throw new Error(
         response.error || "Your session expired. Please log in again.",
       );
@@ -1104,6 +1112,7 @@ export function AdminPage() {
     } catch {
       /* Session remains usable in memory. */
     }
+    return response;
   }
   useEffect(() => {
     let saved = "";
@@ -1161,29 +1170,96 @@ export function AdminPage() {
     }
   }
   async function cancel() {
-    if (busyRef.current || !cancelling?.reservationId || !cancelling.suite)
+    if (
+      busyRef.current ||
+      !cancelling?.reservationId ||
+      !cancelling.suite ||
+      adminCancellationPayment(cancelling) === "missing-reference"
+    )
       return;
+    const selected = cancelling;
+    const session = tokenRef.current;
+    const epoch = sessionEpoch.current;
     busyRef.current = true;
     setBusy(true);
     setError("");
+    setMessage("");
     try {
       const response = await reservationApi.adminCancel(
-        cancelling.reservationId,
-        cancelling.suite,
-        tokenRef.current,
+        selected.reservationId!,
+        selected.suite!,
+        session,
       );
-      if (response.sessionExpired) clearSession();
+      if (epoch !== sessionEpoch.current) return;
+      if (response.sessionExpired) {
+        clearSession();
+        setError(
+          response.error || "Your session expired. Please log in again.",
+        );
+        return;
+      }
       if (!response.success)
         throw new Error(
           response.error || "The reservation could not be cancelled.",
         );
+      // Release this stay in the local calendar immediately after the service
+      // confirms cancellation, even if the following list refresh fails.
+      setRecords((current) => ({
+        ...current,
+        [selected.suite!]: (current[selected.suite!] || []).map((record) =>
+          record.reservationId === selected.reservationId
+            ? { ...record, ...response, status: "cancelled" }
+            : record,
+        ),
+      }));
       setMessage(
-        "Reservation cancelled. Any applicable refund and email are handled by the reservation service.",
+        `Reservation cancelled. Its reserved dates have been released. ${
+          adminCancellationPayment(selected) === "refund"
+            ? "The deposit refund request was submitted to Stripe."
+            : adminCancellationPayment(selected) === "refunded"
+              ? "A deposit refund was already recorded; no second refund was requested."
+              : "No completed deposit payment was recorded, so no refund was requested."
+        }`,
       );
       setCancelling(null);
-      await refresh();
+      try {
+        await refresh(session);
+      } catch {
+        if (epoch === sessionEpoch.current)
+          setError(
+            "Cancellation succeeded, but the reservation list could not refresh. Choose Refresh before making another change.",
+          );
+      }
     } catch (failure) {
-      setError(errorMessage(failure));
+      if (epoch !== sessionEpoch.current) return;
+      // A timeout or email error can happen after the service saved the
+      // cancellation. Read the saved state; never retry a refund automatically.
+      let saved: AdminData | undefined;
+      try {
+        saved = await refresh(session);
+      } catch {
+        /* Explain the uncertain result below without retrying the mutation. */
+      }
+      if (epoch !== sessionEpoch.current) return;
+      const updated = saved?.reservationsBySuite?.[selected.suite!]?.find(
+        (record) => record.reservationId === selected.reservationId,
+      );
+      if (updated?.status === "cancelled") {
+        setMessage(
+          "The saved reservation is cancelled and its reserved dates have been released.",
+        );
+        setError(
+          "The cancellation service reported an error after saving. Verify the deposit refund and guest notification with the designated administrator before taking further action.",
+        );
+      } else {
+        setError(
+          `${errorMessage(failure)} ${
+            updated && isBlockingReservation(updated)
+              ? "The saved reservation is still active."
+              : "Choose Refresh and verify the saved reservation status before trying again."
+          }`,
+        );
+      }
       setCancelling(null);
     } finally {
       busyRef.current = false;
@@ -1192,6 +1268,7 @@ export function AdminPage() {
   }
   const today = todayKey();
   const all = Object.values(records).flat();
+  const cancellationMatches = findAdminCancellations(all, cancellationQuery);
   const filtered = (active === "Overview" ? all : records[active] || [])
     .filter(
       (record) =>
@@ -1212,6 +1289,12 @@ export function AdminPage() {
               ? "Donations & goals"
               : "Suite reservations"}
         </h1>
+        {message && token && (
+          <p className="status-panel" role="status">
+            {message}
+          </p>
+        )}
+        {error && <ErrorNotice>{error}</ErrorNotice>}
         {!token ? (
           <form className="admin-login details-form" onSubmit={login}>
             <p>Log in with the monastery’s administrator password.</p>
@@ -1254,19 +1337,31 @@ export function AdminPage() {
               </nav>
               <div className="button-row">
                 {active !== "Donations" && (
-                  <button
-                    className="btn outline"
-                    disabled={busy}
-                    onClick={() => {
-                      setBusy(true);
-                      setError("");
-                      void refresh()
-                        .catch((failure) => setError(errorMessage(failure)))
-                        .finally(() => setBusy(false));
-                    }}
-                  >
-                    Refresh
-                  </button>
+                  <>
+                    <button
+                      className="btn outline"
+                      disabled={busy}
+                      onClick={() => {
+                        setCancellationQuery("");
+                        setFindingCancellation(true);
+                      }}
+                    >
+                      Cancel a reservation
+                    </button>
+                    <button
+                      className="btn outline"
+                      disabled={busy}
+                      onClick={() => {
+                        setBusy(true);
+                        setError("");
+                        void refresh()
+                          .catch((failure) => setError(errorMessage(failure)))
+                          .finally(() => setBusy(false));
+                      }}
+                    >
+                      Refresh
+                    </button>
+                  </>
                 )}
                 <button className="plain-button" onClick={() => void logout()}>
                   Log out
@@ -1409,9 +1504,15 @@ export function AdminPage() {
                               {decodeGuestText(record.phone)}
                             </td>
                             <td>
-                              {record.paymentReceived ? "Received" : "Unpaid"}
-                              {record.paymentIntentId && (
-                                <small>{record.paymentIntentId}</small>
+                              {record.refundId
+                                ? "Refund recorded"
+                                : record.paymentReceived
+                                  ? "Received"
+                                  : "Unpaid"}
+                              {(record.refundId || record.paymentIntentId) && (
+                                <small>
+                                  {record.refundId || record.paymentIntentId}
+                                </small>
                               )}
                             </td>
                             <td>{decodeGuestText(record.message)}</td>
@@ -1456,12 +1557,63 @@ export function AdminPage() {
             )}
           </>
         )}
-        {message && (
-          <p className="status-panel" role="status">
-            {message}
-          </p>
+        {findingCancellation && token && (
+          <Modal
+            title="Cancel a reservation"
+            onClose={() => setFindingCancellation(false)}
+          >
+            <p>
+              Find a future stay across all three suites. Confirm the caller’s
+              name, email, and dates before reviewing a cancellation.
+            </p>
+            <div className="details-form">
+              <label>
+                Find a reservation to cancel
+                <input
+                  type="search"
+                  value={cancellationQuery}
+                  placeholder="Guest name, email, reservation reference, or suite"
+                  onChange={(event) => setCancellationQuery(event.target.value)}
+                />
+              </label>
+            </div>
+            <div className="admin-cancellation-results">
+              {cancellationMatches.map((record) => (
+                <article
+                  className="admin-cancellation-result"
+                  key={`${record.suite}-${record.reservationId}`}
+                >
+                  <div>
+                    <h3>{decodeGuestText(record.name)}</h3>
+                    <p>
+                      {record.suite} · {formatDate(record.startDate)} →{" "}
+                      {formatDate(record.endDate)}
+                      <br />
+                      {decodeGuestText(record.email)}
+                    </p>
+                    <small>Reference: {record.reservationId}</small>
+                  </div>
+                  <button
+                    className="btn outline small"
+                    onClick={() => {
+                      setFindingCancellation(false);
+                      setCancelling(record);
+                    }}
+                  >
+                    Review cancellation
+                  </button>
+                </article>
+              ))}
+              {cancellationMatches.length === 0 && (
+                <p role="status">No matching future reservations to cancel.</p>
+              )}
+            </div>
+            <p className="muted">
+              Cancelled, expired, and already-arrived stays are not listed.
+              Closing this dialog makes no changes.
+            </p>
+          </Modal>
         )}
-        {error && <ErrorNotice>{error}</ErrorNotice>}
         {creating && token && (
           <BookingDialog
             suite={creating}
@@ -1486,11 +1638,25 @@ export function AdminPage() {
             onClose={() => setCancelling(null)}
           >
             <ReservationDetails reservation={cancelling} />
-            <p>
-              {cancelling.paymentReceived
-                ? "The reservation service will attempt to refund the deposit and email the guest. Any service restriction will be shown here."
-                : "No completed payment is recorded. The guest will be notified by the reservation service."}
-            </p>
+            {adminCancellationPayment(cancelling) === "missing-reference" ? (
+              <ErrorNotice>
+                This reservation has no Stripe payment reference, so its deposit
+                cannot be refunded automatically. Contact Symposio or the
+                designated monastery administrator. The reservation has not been
+                cancelled.
+              </ErrorNotice>
+            ) : (
+              <p className="status-panel">
+                {adminCancellationPayment(cancelling) === "refund"
+                  ? `Confirming requests a ${money(cancelling.depositAmount)} deposit refund to the original Stripe payment method, cancels the stay, and releases its reserved dates.`
+                  : adminCancellationPayment(cancelling) === "refunded"
+                    ? "A deposit refund is already recorded. Confirming cancels the stay and releases its reserved dates without requesting a second refund."
+                    : "No completed deposit payment is recorded. Confirming cancels the stay and releases its reserved dates without requesting a refund."}{" "}
+                The reservation service also attempts to email the guest. A
+                submitted refund is not a guarantee that it has reached the
+                guest’s bank yet.
+              </p>
+            )}
             <div className="button-row">
               <button
                 className="btn outline"
@@ -1501,7 +1667,10 @@ export function AdminPage() {
               </button>
               <button
                 className="btn"
-                disabled={busy}
+                disabled={
+                  busy ||
+                  adminCancellationPayment(cancelling) === "missing-reference"
+                }
                 onClick={() => void cancel()}
               >
                 {busy ? "Cancelling…" : "Confirm cancellation"}

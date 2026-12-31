@@ -29,6 +29,16 @@ Admin views include occupancy calendars, next reservations, per-suite records, s
 
 Cancellation acts on the credentials/token that verified the displayed reservation, with a separate confirmation dialog. Guest text returned HTML-escaped by the backend is decoded and rendered as text. No reservation query parameters, guest inputs, admin actions, or cancellation actions are sent to website analytics. System pages use noindex and stricter referrer handling.
 
+### Staff cancellation requests
+
+The **Cancel a reservation** button is visible beside Refresh on Overview and all suite views. It searches future active reservations across all three suites by guest name, email, reference, or suite. **Review cancellation** displays the exact stay before **Confirm cancellation** sends one authenticated request to the existing `mrc-cancelAdminReservation` function. Staff can also continue using Cancel in a suite's table.
+
+The confirmation explains the recorded deposit amount and whether a Stripe refund will be requested, has already been recorded, or no completed payment exists. A paid record without a Stripe reference is blocked with the existing service restriction rather than offering an automatic refund that cannot be made.
+
+The existing backend requests the original Stripe payment's refund before marking the stay cancelled. Cancelled records remain in history, but do not block the occupancy or availability calendars. Successful cancellation updates the local schedule immediately, then refreshes saved records; refunded payments show **Refund recorded** and their refund reference. A timeout or service error triggers a read of the saved status, without automatically retrying the cancellation or refund. A saved cancellation with a later email error is shown as cancelled and flagged for staff follow-up.
+
+This UI update reuses the existing deployed reservation function; it does not require a Firebase backend deployment. Test refunds, emails, and bookings are simulated only. The private staff PDF at the workspace's `output/pdf/MRC-Staff-Admin-Guide.pdf` describes phone requests on page 8; it contains a shared password and must not be copied into this repository or public assets.
+
 ## Existing backend constraints
 
 The local shared backend source selects **live Stripe**. Older remediation notes describe test mode and are not evidence of the deployed mode. A frontend migration must not assume a Stripe test secret is active.

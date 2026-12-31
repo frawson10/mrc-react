@@ -158,6 +158,213 @@ test("expired admin session removes the token and private records", async () => 
   assert.ok(container.textContent.includes("Session expired."));
   await unmount(root);
 });
+function staffCancellationFixture(options = {}) {
+  const calls = [];
+  let record = {
+    reservationId: "staffCancellationStay",
+    suite: "St. Benedict",
+    name: "Phone Request Guest",
+    email: "caller@example.test",
+    phone: "555-0100",
+    startDate: "2099-03-10",
+    endDate: "2099-03-12",
+    nights: 2,
+    status: "confirmed",
+    paymentReceived: true,
+    paymentIntentId: "pi_example_deposit",
+    depositAmount: 12000,
+    ...options.record,
+  };
+  sessionStorage.setItem("mrc_admin_session", "staff-session");
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, data: JSON.parse(init.body).data });
+    if (url.endsWith("getAdminReservations")) {
+      if (options.refreshFails && calls.length > 1)
+        throw new Error("Network unavailable");
+      return response({
+        success: true,
+        reservationsBySuite: { "St. Benedict": [record] },
+      });
+    }
+    if (url.endsWith("cancelAdminReservation")) {
+      if (options.pending) return options.pending.promise;
+      if (!options.failure || options.savedCancelled)
+        record = {
+          ...record,
+          status: "cancelled",
+          refundId: "re_example_deposit",
+        };
+      return response(
+        options.failure
+          ? { success: false, error: options.failure }
+          : { ...record, success: true },
+      );
+    }
+    if (url.endsWith("logoutAdminSession")) return response({ success: true });
+    throw new Error(`Unexpected fixture request ${url}`);
+  };
+  return calls;
+}
+async function reviewStaffCancellation() {
+  await click(button("Cancel a reservation"));
+  const input = container.querySelector('dialog input[type="search"]');
+  await enter(input, "caller@example.test");
+  assert.match(container.querySelector("dialog").textContent, /St\. Benedict/);
+  await click(button("Review cancellation"));
+}
+test("staff can search across suites, keep a stay, then cancel its deposit and release its schedule", async () => {
+  const calls = staffCancellationFixture();
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  assert.match(
+    container.querySelector("dialog").textContent,
+    /\$120 deposit refund/,
+  );
+  assert.equal(
+    calls.filter((call) => call.url.endsWith("cancelAdminReservation")).length,
+    0,
+  );
+  await click(button("Keep reservation"));
+  assert.match(container.textContent, /Phone Request Guest/);
+  await reviewStaffCancellation();
+  await click(button("Confirm cancellation"));
+  assert.match(
+    container.querySelector('[role="status"]').textContent,
+    /reserved dates have been released/,
+  );
+  assert.match(
+    container.querySelector('[role="status"]').textContent,
+    /refund request was submitted to Stripe/,
+  );
+  assert.doesNotMatch(
+    container.querySelector(".admin-suite-grid").textContent,
+    /Phone Request Guest/,
+  );
+  const mutation = calls.filter((call) =>
+    call.url.endsWith("cancelAdminReservation"),
+  );
+  assert.equal(mutation.length, 1);
+  assert.deepEqual(mutation[0].data, {
+    reservationID: "staffCancellationStay",
+    suite: "St. Benedict",
+    sessionToken: "staff-session",
+  });
+  await click(button("St. Benedict"));
+  assert.match(container.querySelector("tbody").textContent, /cancelled/);
+  assert.match(container.querySelector("tbody").textContent, /Refund recorded/);
+  await click(button("Cancel a reservation"));
+  assert.match(
+    container.querySelector("dialog").textContent,
+    /No matching future reservations/,
+  );
+  await unmount(root);
+});
+test("a failed Stripe refund keeps the saved stay on the schedule and is not retried", async () => {
+  const calls = staffCancellationFixture({
+    failure: "Stripe could not submit the refund.",
+  });
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  await click(button("Confirm cancellation"));
+  assert.match(
+    container.querySelector('[role="alert"]').textContent,
+    /saved reservation is still active/,
+  );
+  assert.match(
+    container.querySelector(".admin-suite-grid").textContent,
+    /Phone Request Guest/,
+  );
+  assert.equal(
+    calls.filter((call) => call.url.endsWith("cancelAdminReservation")).length,
+    1,
+  );
+  await unmount(root);
+});
+test("a saved cancellation survives a failed list refresh without restoring the blocked stay", async () => {
+  staffCancellationFixture({ refreshFails: true });
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  await click(button("Confirm cancellation"));
+  assert.match(
+    container.querySelector('[role="alert"]').textContent,
+    /Cancellation succeeded/,
+  );
+  assert.doesNotMatch(
+    container.querySelector(".admin-suite-grid").textContent,
+    /Phone Request Guest/,
+  );
+  await unmount(root);
+});
+test("a later email failure checks the saved cancellation without resubmitting the refund", async () => {
+  const calls = staffCancellationFixture({
+    failure: "Guest email could not be sent.",
+    savedCancelled: true,
+  });
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  await click(button("Confirm cancellation"));
+  assert.match(
+    container.querySelector('[role="status"]').textContent,
+    /saved reservation is cancelled/,
+  );
+  assert.match(
+    container.querySelector('[role="alert"]').textContent,
+    /Verify the deposit refund and guest notification/,
+  );
+  assert.doesNotMatch(
+    container.querySelector(".admin-suite-grid").textContent,
+    /Phone Request Guest/,
+  );
+  assert.equal(
+    calls.filter((call) => call.url.endsWith("cancelAdminReservation")).length,
+    1,
+  );
+  await unmount(root);
+});
+test("a paid stay missing a Stripe reference cannot submit a misleading automatic refund", async () => {
+  const calls = staffCancellationFixture({
+    record: { paymentIntentId: null, source: "admin" },
+  });
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  assert.match(
+    container.querySelector('[role="alert"]').textContent,
+    /no Stripe payment reference/,
+  );
+  assert.equal(button("Confirm cancellation").disabled, true);
+  assert.equal(
+    calls.filter((call) => call.url.endsWith("cancelAdminReservation")).length,
+    0,
+  );
+  await click(button("Keep reservation"));
+  assert.match(
+    container.querySelector(".admin-suite-grid").textContent,
+    /Phone Request Guest/,
+  );
+  await unmount(root);
+});
+test("late cancellation results cannot restore guest data or success messages after logout", async () => {
+  const pending = deferred();
+  const calls = staffCancellationFixture({ pending });
+  const root = await mount(AdminPage, "/admin");
+  await reviewStaffCancellation();
+  await click(button("Confirm cancellation"));
+  assert.equal(button("Cancelling…").disabled, true);
+  await click(button("Log out"));
+  await act(async () =>
+    pending.resolve(response({ success: true, status: "cancelled" })),
+  );
+  assert.equal(sessionStorage.getItem("mrc_admin_session"), null);
+  assert.doesNotMatch(
+    container.textContent,
+    /Phone Request Guest|refund request was submitted/,
+  );
+  assert.equal(
+    calls.filter((call) => call.url.endsWith("getAdminReservations")).length,
+    1,
+  );
+  await unmount(root);
+});
 test("stale lookup cannot replace a new token preview, and cancellation uses the verified token", async () => {
   const pending = deferred();
   const calls = [];

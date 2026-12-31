@@ -168,8 +168,33 @@ const server = createServer(async (request, response) => {
         : item.reservationId === input.reservationID,
     );
     if (record) {
-      record.status = "cancelled";
-      result = record;
+      if (name === "cancelAdminReservation" && input.sessionToken !== token)
+        result = { success: false, sessionExpired: true };
+      else if (
+        name === "cancelAdminReservation" &&
+        record.suite !== input.suite
+      )
+        result = { success: false, error: "Synthetic reservation not found." };
+      else if (
+        record.paymentReceived &&
+        !record.paymentIntentId &&
+        !record.paymentId &&
+        !record.refundId
+      )
+        result = {
+          success: false,
+          error:
+            "This paid reservation has no Stripe payment reference, so it cannot be safely refunded automatically.",
+        };
+      else {
+        record.status = "cancelled";
+        if (
+          record.paymentReceived &&
+          (record.paymentIntentId || record.paymentId)
+        )
+          record.refundId ||= "re_fixture_deposit";
+        result = record;
+      }
     } else
       result = { success: false, error: "Synthetic reservation not found." };
   }

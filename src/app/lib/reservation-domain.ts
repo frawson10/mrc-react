@@ -167,6 +167,34 @@ export function canAdminCancel(record: ReservationSummary, today = todayKey()) {
       ["confirmed", "pending_payment"].includes(reservationStatus(record)),
   );
 }
+export function adminCancellationPayment(record: ReservationSummary) {
+  if (record.refundId) return "refunded";
+  if (!record.paymentReceived) return "unpaid";
+  return record.paymentIntentId || record.paymentId
+    ? "refund"
+    : "missing-reference";
+}
+export function findAdminCancellations(
+  records: ReservationSummary[],
+  query = "",
+  today = todayKey(),
+) {
+  const search = query.trim().toLowerCase();
+  return records
+    .filter(
+      (record) =>
+        record.reservationId &&
+        record.suite &&
+        record.email?.toLowerCase() !== "fin@symposio.io" &&
+        canAdminCancel(record, today) &&
+        decodeGuestText(
+          `${record.name || ""} ${record.email || ""} ${record.reservationId} ${record.suite}`,
+        )
+          .toLowerCase()
+          .includes(search),
+    )
+    .sort((a, b) => a.startDate!.localeCompare(b.startDate!));
+}
 export function decodeGuestText(value = "") {
   return value
     .replace(/&#x27;|&#39;/g, "'")
